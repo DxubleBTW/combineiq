@@ -2,6 +2,7 @@ import { FINDINGS } from "@/lib/data";
 import FindingCard from "@/components/FindingCard";
 import FieldReplayWrapper from "@/components/FieldReplayWrapper";
 import SpeedLeaderboard from "@/components/SpeedLeaderboard";
+import Scene3DWrapper from "@/components/Scene3DWrapper";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -38,6 +39,7 @@ export default function InsightPage() {
         </div>
         <div className="flex flex-col gap-6">
           <FieldReplayWrapper />
+          <Scene3DWrapper />
           <SpeedLeaderboard />
         </div>
       </div>
