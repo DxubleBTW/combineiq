@@ -3,6 +3,7 @@
 import { useState, useMemo } from "react";
 import { ALL_PLAYERS, type Position, type Player } from "@/lib/data";
 import ScatterPlot from "@/components/ScatterPlot";
+import PlayerCompare from "@/components/PlayerCompare";
 
 type Axis = "fortyTracked" | "fortyTime" | "gameSpeed" | "drillScore" | "weight" | "goRouteSpeed";
 
@@ -24,6 +25,9 @@ export default function ScoutClient() {
   const [classes, setClasses] = useState<number[]>([2023, 2024]);
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<Player | null>(null);
+  const [compareA, setCompareA] = useState<Player | null>(null);
+  const [compareB, setCompareB] = useState<Player | null>(null);
+  const [comparing, setComparing] = useState(false);
 
   const togglePosition = (pos: Position) => {
     setPositions(prev =>
@@ -239,11 +243,19 @@ export default function ScoutClient() {
                 {filteredPlayers.slice(0, 60).map(p => (
                   <tr
                     key={p.id}
-                    onClick={() => setSelected(p === selected ? null : p)}
+                    onClick={() => {
+                      if (comparing) {
+                        if (!compareA) { setCompareA(p); return; }
+                        if (!compareB && p.id !== compareA.id) { setCompareB(p); return; }
+                        setCompareA(p); setCompareB(null);
+                      } else {
+                        setSelected(p === selected ? null : p);
+                      }
+                    }}
                     className="cursor-pointer transition-colors"
                     style={{
                       borderBottom: "1px solid var(--border)",
-                      background: selected?.id === p.id
+                      background: (comparing ? compareA?.id === p.id || compareB?.id === p.id : selected?.id === p.id)
                         ? "color-mix(in srgb, var(--accent) 8%, transparent)"
                         : "transparent",
                     }}
@@ -263,7 +275,7 @@ export default function ScoutClient() {
             </table>
           </div>
 
-          {selected && (
+          {selected && !comparing && (
             <div
               className="mt-4 p-4 rounded-xl text-sm"
               style={{
@@ -271,7 +283,20 @@ export default function ScoutClient() {
                 border: "1px solid var(--border)",
               }}
             >
-              <div className="font-semibold mb-3">{selected.name}</div>
+              <div className="flex items-center justify-between mb-3">
+                <div className="font-semibold">{selected.name}</div>
+                <button
+                  onClick={() => { setComparing(true); setCompareA(selected); setCompareB(null); setSelected(null); }}
+                  className="text-xs px-3 py-1 rounded-lg"
+                  style={{
+                    background: "color-mix(in srgb, var(--accent3) 12%, transparent)",
+                    color: "var(--accent3)",
+                    border: "1px solid color-mix(in srgb, var(--accent3) 25%, transparent)",
+                  }}
+                >
+                  Compare →
+                </button>
+              </div>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                 {[
                   { label: "Position", val: selected.position },
@@ -289,6 +314,28 @@ export default function ScoutClient() {
                   </div>
                 ))}
               </div>
+            </div>
+          )}
+
+          {comparing && (
+            <div className="mt-4 space-y-3">
+              {(!compareA || !compareB) && (
+                <div
+                  className="px-4 py-3 rounded-lg text-sm"
+                  style={{
+                    background: "color-mix(in srgb, var(--accent3) 8%, transparent)",
+                    border: "1px solid color-mix(in srgb, var(--accent3) 20%, transparent)",
+                    color: "var(--accent3)",
+                  }}
+                >
+                  {!compareA ? "Click a player to start comparing." : `Got ${compareA.name}. Click a second player to compare.`}
+                </div>
+              )}
+              <PlayerCompare
+                playerA={compareA}
+                playerB={compareB}
+                onClose={() => { setComparing(false); setCompareA(null); setCompareB(null); }}
+              />
             </div>
           )}
         </div>

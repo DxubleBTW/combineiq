@@ -1,17 +1,42 @@
-<!-- BEGIN:nextjs-agent-rules -->
+# CombineIQ — Agent guide
 
-## This is NOT the Next.js you know
+## Project overview
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+CombineIQ is an interactive NFL Draft analytics platform wrapping the BDB 2027 research findings.
+Stack: Next.js 16, TypeScript, Tailwind CSS 4, Canvas 2D, static export via `output: 'export'`.
 
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+## Key files
 
-<!-- END:nextjs-agent-rules -->
+| File | What it is |
+|---|---|
+| `lib/data.ts` | Synthetic player data + `predictGameSpeed()`. All data lives here. |
+| `app/page.tsx` | Home (client component — uses `dynamic` for canvas). |
+| `app/insight/page.tsx` | All four findings + sidebar widgets. |
+| `app/scout/ScoutClient.tsx` | Interactive scatter plot explorer. |
+| `app/predict/PredictClient.tsx` | Prospect speed predictor. |
+| `components/HeroField.tsx` | Animated canvas background (client only, SSR-off). |
+| `components/ScatterPlot.tsx` | Reusable canvas scatter plot with hover tooltips. |
+| `components/FieldReplay.tsx` | Animated go-route replay on canvas. |
+| `components/AnimatedCorrelation.tsx` | The click-to-animate correlation scatter. |
 
-<!-- BEGIN:nextjs-agent-upgrade -->
+## Rules
 
-## Next.js upgrade reminders
+- No comments in code (TS, TSX, CSS). Notes go here or in README.
+- After any edit: `bun run --bun tsc --noEmit`, then `node_modules/.bin/next build`.
+- No external charting libraries (recharts is installed but not used). All charts are Canvas 2D.
+- All canvas components are `"use client"` and imported with `dynamic({ ssr: false })`.
+- Color variables live in `app/globals.css`. Never use hardcoded hex except in Canvas 2D code.
+- `lib/data.ts` generates all synthetic data from `seed()`. Keep it deterministic.
 
-Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+## Commands
 
-<!-- END:nextjs-agent-upgrade -->
+```powershell
+bun run dev                      # dev server
+bun run --bun tsc --noEmit       # type check
+node_modules\.bin\next build     # production build + static export to out/
+```
+
+## Deployment
+
+The static export in `out/` can be deployed to Vercel, Netlify, Cloudflare Pages, or any static host.
+For Vercel: `vercel deploy --prod` from the project root.
