@@ -9,6 +9,7 @@ const links = [
   { href: "/scout", label: "Scout" },
   { href: "/predict", label: "Predict" },
   { href: "/report", label: "Report" },
+  { href: "/summary", label: "Summary" },
 ];
 
 export default function Nav() {
