@@ -20,6 +20,14 @@ export const metadata: Metadata = {
   description:
     "Interactive analytics platform for the 2027 NFL Big Data Bowl. Explore how Combine measurements predict field performance.",
   keywords: ["NFL", "Combine", "draft analytics", "big data bowl", "football"],
+  icons: {
+    icon: "/favicon.svg",
+  },
+  openGraph: {
+    title: "CombineIQ — NFL Draft Analytics",
+    description: "A receiver's tracked 40 predicts NFL game speed (r = 0.54). Interactive BDB 2027 analytics platform.",
+    type: "website",
+  },
 };
 
 export const viewport: Viewport = {
