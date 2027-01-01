@@ -1,4 +1,5 @@
 {
+  "framework": null,
   "buildCommand": "bun run build",
   "outputDirectory": "out",
   "headers": [
@@ -11,5 +12,11 @@
         { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
       ]
     }
+  ],
+  "rewrites": [
+    { "source": "/insight", "destination": "/insight/index.html" },
+    { "source": "/scout", "destination": "/scout/index.html" },
+    { "source": "/predict", "destination": "/predict/index.html" },
+    { "source": "/report", "destination": "/report/index.html" }
   ]
 }
